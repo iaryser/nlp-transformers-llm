@@ -3,8 +3,9 @@ from models.bert import TransformerClassifier
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import OneCycleLR
 from torch import nn
-
 from tqdm.auto import tqdm
+from pathlib import Path
+
 import wandb
 import random
 import numpy as np
@@ -12,16 +13,26 @@ import torch
 
 import argparse
 
-patience = 5
-epochs = 30 #figure out how many make sense
-lr_encoder = 1e-5
-lr_classifier = 1e-4
-
-
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--seed", default=42)
+
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--run_id", type=str, default=None)
+
+    parser.add_argument("--model_type", type=str, default="pretrained",
+                        choices=["random", "pretrained"])
+    parser.add_argument("--encoder_lr", type=float, default=1e-4)
+    parser.add_argument("--classifier_lr", type=float, default=1e-4)
+    parser.add_argument("--classifier_dropout", type=float, default=0.2)
+    parser.add_argument("--classifier_hidden_dim", type=int, default=256)
+    parser.add_argument("--weight_decay", type=float, default=0.01)
+    parser.add_argument("--batch_size", type=int, default=128)
+    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--patience", type=int, default=5)
+    parser.add_argument("--pct_start", type=float, default=0.1)
+
     return parser.parse_args()
+
 
 def main(args):
     seed = args.seed
@@ -31,42 +42,69 @@ def main(args):
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     
-    #initialize wandb run here
+    checkpoint_dir = Path("checkpoints")
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    
+    run = wandb.init(
+        id=args.run_id,
+        config=vars(args)
+    )
+    
+    config = wandb.config
+    
+    run.name = (
+        f"{config.model_type}"
+        f"-lre{config.encoder_lr}"
+        f"-lrc{config.classifier_lr}"
+        f"-drop{config.classifier_dropout}"
+        f"-hidden{config.classifier_hidden_dim}"
+        f"-seed{config.seed}"
+    )
+    
+    checkpoint_path = checkpoint_dir / f"{run.id}.pt"
     
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     
-    model = TransformerClassifier(
-        pretrained=False,
-        classifier_hidden_dim=256,
-        classifier_dropout=0.2
-    )
+    if config.model_type == "pretrained":
+        model = TransformerClassifier(
+            pretrained=True,
+            classifier_hidden_dim=config.classifier_hidden_dim,
+            classifier_dropout=config.classifier_dropout
+        )
+    elif config.model_type == "random":
+        model = TransformerClassifier(
+                pretrained=False,
+                classifier_hidden_dim=config.classifier_hidden_dim,
+                classifier_dropout=config.classifier_dropout
+        )
+        
     model = model.to(device)
     
     train_loader = load_data(
         "Train",
         input_format="fully_connected",
-        batch_size=16,
+        batch_size=config.batch_size,
         collate_fn=collate_fn
     )
     
     valid_loader = load_data(
         "Validation",
         input_format="fully_connected",
-        batch_size=16,
+        batch_size=config.batch_size,
         collate_fn=collate_fn
     )
     
     optimizer = AdamW([
-        {"params": model.encoder.parameters(), "lr": 1e-5},
-        {"params": model.classifier.parameters(), "lr": 1e-4}
-    ], weight_decay=0.01)
+        {"params": model.encoder.parameters(), "lr": config.encoder_lr},
+        {"params": model.classifier.parameters(), "lr": config.classifier_lr}
+    ], weight_decay=config.weight_decay)
     
     scheduler = OneCycleLR(
         optimizer,
-        max_lr=[1e-5, 1e-4],
-        epochs=epochs, #what is a reasonable epoch number?
+        max_lr=[config.encoder_lr, config.classifier_lr],
+        epochs=config.epochs,
         steps_per_epoch=len(train_loader),
-        pct_start=0.1
+        pct_start=config.pct_start
     )
     
     criterion = nn.CrossEntropyLoss()
@@ -75,7 +113,7 @@ def main(args):
     best_epoch = 0
     epochs_without_improvement = 0
     
-    for epoch in range(epochs):
+    for epoch in range(config.epochs):
         
         model.train()
         
@@ -85,7 +123,7 @@ def main(args):
         
         for batch in tqdm(
             train_loader,
-            desc=f"Epoch {epoch + 1}/{epochs}"
+            desc=f"Epoch {epoch + 1}/{config.epochs}"
         ):
             
             batch = {
@@ -143,32 +181,60 @@ def main(args):
         valid_loss = valid_loss / valid_total
         valid_accuracy = valid_correct / valid_total
         
-        #log loss and accuracy to wandb
+        wandb.log({
+            "train/loss": train_loss,
+            "train/accuracy": train_accuracy,
+            "valid/loss": valid_loss,
+            "valid/accuracy": valid_accuracy,
+            "train/accuracy_gap": train_accuracy - valid_accuracy,
+            "train/encoder_lr": optimizer.param_groups[0]["lr"],
+            "train/classifier_lr": optimizer.param_groups[1]["lr"]
+        }, step=epoch + 1)
         
-        
+        # Save model if validation accuracy improves
         if valid_accuracy > best_valid_accuracy:
             best_valid_accuracy = valid_accuracy
             valid_loss_best_accuracy = valid_loss
             best_epoch = epoch + 1
             epochs_without_improvement = 0
+
+            torch.save(model.state_dict(), checkpoint_path)
+            print(f"New best model saved (valid accuracy: {valid_accuracy:.2%})")
+
         else:
             epochs_without_improvement += 1
             
         print( 
-            f"Epoch {epoch + 1}/{epochs} | "
+            f"Epoch {epoch + 1}/{config.epochs} | "
             f"Train Loss: {train_loss:.4f} | "
             f"Train Acc: {train_accuracy:.2%} | "
             f"Valid Loss: {valid_loss:.4f} | "
             f"Valid Acc: {valid_accuracy:.2%}"
         )
         
-        if epochs_without_improvement >= patience:
+        if epochs_without_improvement >= config.patience:
             print(f"Early stopping at epoch {epoch + 1}")
             break
-        
-        #wandb summary of best metrics
-        
-        #best checkpoint upload to wandb
+    
+    wandb.summary["valid_loss_at_best_accuracy"] = valid_loss_best_accuracy
+    wandb.summary["best_valid_accuracy"] = best_valid_accuracy
+    wandb.summary["best_epoch"] = best_epoch
+    
+    # Upload best checkpoint to W&B
+    artifact = wandb.Artifact(
+        name=f"model-{run.id}",
+        type="model",
+        metadata={
+            "best_valid_accuracy": best_valid_accuracy,
+            "best_epoch": best_epoch,
+            "seed": config.seed,
+        }
+    )
+    
+    artifact.add_file(str(checkpoint_path))
+    run.log_artifact(artifact)
+
+    wandb.finish()
 
 if __name__ == "__main__":
     args = parse_args()

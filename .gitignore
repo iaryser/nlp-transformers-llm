@@ -221,3 +221,6 @@ __marimo__/
 
 #Output produced from preprocessing script
 data/
+
+#secrets
+keys/
