@@ -4,7 +4,7 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import OneCycleLR
 from torch import nn
 
-import tqdm
+from tqdm.auto import tqdm
 import wandb
 import random
 import numpy as np
