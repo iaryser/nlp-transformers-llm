@@ -3,6 +3,8 @@ from models.bert import TransformerClassifier
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import OneCycleLR
 from torch import nn
+
+import tqdm
 import wandb
 import random
 import numpy as np
@@ -43,14 +45,14 @@ def main(args):
     train_loader = load_data(
         "Train",
         input_format="fully_connected",
-        batch_size=256,
+        batch_size=16,
         collate_fn=collate_fn
     )
     
     valid_loader = load_data(
         "Validation",
         input_format="fully_connected",
-        batch_size=256,
+        batch_size=16,
         collate_fn=collate_fn
     )
     
@@ -81,7 +83,10 @@ def main(args):
         correct = 0
         total = 0
         
-        for batch in train_loader:
+        for batch in tqdm(
+            train_loader,
+            desc=f"Epoch {epoch + 1}/{epochs}"
+        ):
             
             batch = {
                 key: value.to(device) if torch.is_tensor(value) else value
@@ -122,7 +127,7 @@ def main(args):
                     for key, value in batch.items()
                 }
                 
-                input_ids = batch["input_ids"].timeout
+                input_ids = batch["input_ids"]
                 attention_mask = batch["attention_mask"]
                 token_type_ids = batch["token_type_ids"]
                 
@@ -132,7 +137,7 @@ def main(args):
                 loss = criterion(logits, labels)
                 
                 valid_loss += loss.item() * labels.size(0)
-                valid_correct = (logits.argmax(dim=1) == labels).sum().item()
+                valid_correct += (logits.argmax(dim=1) == labels).sum().item()
                 valid_total += labels.size(0)
         
         valid_loss = valid_loss / valid_total
@@ -164,17 +169,6 @@ def main(args):
         #wandb summary of best metrics
         
         #best checkpoint upload to wandb
-
-if __name__ == "__main__":
-    args = parse_args()
-    main(args)
-
-        
-        
-
-        
-    
-
 
 if __name__ == "__main__":
     args = parse_args()
