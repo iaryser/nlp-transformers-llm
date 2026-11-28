@@ -22,7 +22,7 @@ parameters:
   epochs:
     value: 30
   pct_start:
-    values: 0.1
+    value: 0.1
   patience:
     value: 5
   seed:
