@@ -52,15 +52,24 @@ def main(args):
     
     config = wandb.config
     
+    if config.get("lr") is not None:
+        config.update({
+            "encoder_lr": config.lr,
+            "classifier_lr": config.lr
+        }, allow_val_change=True)
+        
     run.name = (
         f"{config.model_type}"
         f"-lre{config.encoder_lr}"
         f"-lrc{config.classifier_lr}"
         f"-drop{config.classifier_dropout}"
         f"-hidden{config.classifier_hidden_dim}"
+        f"-wd{config.weight_decay}"
+        f"-ep{config.epochs}"
+        f"-warmup{config.pct_start}"
         f"-seed{config.seed}"
     )
-    
+
     checkpoint_path = checkpoint_dir / f"{run.id}.pt"
     
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
