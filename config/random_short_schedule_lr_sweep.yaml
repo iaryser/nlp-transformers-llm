@@ -24,6 +24,6 @@ parameters:
   pct_start:
     values: [0.1, 0.2]
   patience:
-    value: 5
+    value: 3
   seed:
     value: 42
