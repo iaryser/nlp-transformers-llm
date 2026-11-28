@@ -53,6 +53,15 @@ def main(args):
     
     config = wandb.config
     
+    wandb.define_metric("batch_step")
+    wandb.define_metric("lr/*", step_metric="batch_step")
+
+    wandb.define_metric("epoch")
+    wandb.define_metric("train/*", step_metric="epoch")
+    wandb.define_metric("valid/*", step_metric="epoch")
+
+    batch_step = 0
+    
     if config.get("lr") is not None:
         config.update({
             "encoder_lr": config.lr,
@@ -155,6 +164,14 @@ def main(args):
             optimizer.step()
             scheduler.step()
             
+            batch_step += 1
+
+            wandb.log({
+                "batch_step": batch_step,
+                "lr/encoder": optimizer.param_groups[0]["lr"],
+                "lr/classifier": optimizer.param_groups[1]["lr"]
+            })
+            
             total_loss += loss.item() * labels.size(0)
             correct += (logits.argmax(dim=1) == labels).sum().item()
             total += labels.size(0)
@@ -192,14 +209,13 @@ def main(args):
         valid_accuracy = valid_correct / valid_total
         
         wandb.log({
+            "epoch": epoch + 1,
             "train/loss": train_loss,
             "train/accuracy": train_accuracy,
             "valid/loss": valid_loss,
             "valid/accuracy": valid_accuracy,
-            "train/accuracy_gap": train_accuracy - valid_accuracy,
-            "train/encoder_lr": optimizer.param_groups[0]["lr"],
-            "train/classifier_lr": optimizer.param_groups[1]["lr"]
-        }, step=epoch + 1)
+            "train/accuracy_gap": train_accuracy - valid_accuracy
+        })
         
         # Save model if validation accuracy improves
         if valid_accuracy > best_valid_accuracy:
