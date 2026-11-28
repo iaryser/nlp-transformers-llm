@@ -21,6 +21,7 @@ def parse_args():
 
     parser.add_argument("--model_type", type=str, default="pretrained",
                         choices=["random", "pretrained"])
+    parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--encoder_lr", type=float, default=1e-4)
     parser.add_argument("--classifier_lr", type=float, default=1e-4)
     parser.add_argument("--classifier_dropout", type=float, default=0.2)
