@@ -224,3 +224,6 @@ data/
 
 #secrets
 keys/
+
+#wandb run artifacts
+wandb/
