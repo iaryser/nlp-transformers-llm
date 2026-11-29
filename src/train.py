@@ -31,6 +31,7 @@ def parse_args():
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--pct_start", type=float, default=0.1)
+    parser.add_argument("--input_format", type=str, default="fully_connected")
 
     return parser.parse_args()
 
@@ -70,6 +71,7 @@ def main(args):
         
     run.name = (
         f"{config.model_type}"
+        f"-input{config.input_format}"
         f"-lre{config.encoder_lr}"
         f"-lrc{config.classifier_lr}"
         f"-drop{config.classifier_dropout}"
@@ -101,14 +103,14 @@ def main(args):
     
     train_loader = load_data(
         "Train",
-        input_format="fully_connected",
+        input_format=config.input_format,
         batch_size=config.batch_size,
         collate_fn=collate_fn
     )
     
     valid_loader = load_data(
         "Validation",
-        input_format="fully_connected",
+        input_format=config.input_format,
         batch_size=config.batch_size,
         collate_fn=collate_fn
     )
@@ -254,6 +256,7 @@ def main(args):
             "best_valid_accuracy": best_valid_accuracy,
             "best_epoch": best_epoch,
             "seed": config.seed,
+            "input_format": config.input_format,
         }
     )
     
