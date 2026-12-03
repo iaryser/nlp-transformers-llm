@@ -21,9 +21,8 @@ def parse_args():
 
     parser.add_argument("--model_type", type=str, default="pretrained",
                         choices=["random", "pretrained"])
-    parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--encoder_lr", type=float, default=1e-4)
-    parser.add_argument("--classifier_lr", type=float, default=1e-4)
+    parser.add_argument("--classifier_lr", type=float, default=None)
     parser.add_argument("--classifier_dropout", type=float, default=0.2)
     parser.add_argument("--classifier_hidden_dim", type=int, default=256)
     parser.add_argument("--weight_decay", type=float, default=0.01)
@@ -54,19 +53,9 @@ def main(args):
     
     config = wandb.config
     
-    wandb.define_metric("batch_step")
-    wandb.define_metric("lr/*", step_metric="batch_step")
-
-    wandb.define_metric("epoch")
-    wandb.define_metric("train/*", step_metric="epoch")
-    wandb.define_metric("valid/*", step_metric="epoch")
-
-    batch_step = 0
-    
-    if config.get("lr") is not None:
+    if config.get("classifier_lr") is None:
         config.update({
-            "encoder_lr": config.lr,
-            "classifier_lr": config.lr
+            "classifier_lr": config.encoder_lr * 10
         }, allow_val_change=True)
         
     run.name = (
@@ -128,6 +117,17 @@ def main(args):
         pct_start=config.pct_start
     )
     
+    wandb.define_metric("epoch")
+    wandb.define_metric("lr/*", step_metric="epoch")
+    wandb.define_metric("train/*", step_metric="epoch")
+    wandb.define_metric("valid/*", step_metric="epoch")
+
+    wandb.log({
+        "epoch": 0,
+        "lr/encoder": optimizer.param_groups[0]["lr"],
+        "lr/classifier": optimizer.param_groups[1]["lr"]
+    })
+        
     criterion = nn.CrossEntropyLoss()
     
     best_valid_accuracy = -1.0
@@ -165,14 +165,6 @@ def main(args):
             loss.backward()
             optimizer.step()
             scheduler.step()
-            
-            batch_step += 1
-
-            wandb.log({
-                "batch_step": batch_step,
-                "lr/encoder": optimizer.param_groups[0]["lr"],
-                "lr/classifier": optimizer.param_groups[1]["lr"]
-            })
             
             total_loss += loss.item() * labels.size(0)
             correct += (logits.argmax(dim=1) == labels).sum().item()
@@ -216,7 +208,9 @@ def main(args):
             "train/accuracy": train_accuracy,
             "valid/loss": valid_loss,
             "valid/accuracy": valid_accuracy,
-            "train/accuracy_gap": train_accuracy - valid_accuracy
+            "train/accuracy_gap": train_accuracy - valid_accuracy,
+            "lr/encoder": optimizer.param_groups[0]["lr"],
+            "lr/classifier": optimizer.param_groups[1]["lr"]
         })
         
         # Save model if validation accuracy improves

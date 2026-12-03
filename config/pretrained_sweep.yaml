@@ -11,10 +11,7 @@ parameters:
     value: pretrained
 
   encoder_lr:
-    values: [0.000001, 0.00001, 0.0001]
-
-  classifier_lr:
-    values: [0.00001, 0.0001, 0.001]
+    values: [1e-6, 1e-5, 1e-4]
 
   classifier_dropout:
     values: [0.1, 0.2, 0.3]
@@ -23,19 +20,19 @@ parameters:
     values: [128, 256]
 
   weight_decay:
-    value: 0.01
+    values: [0.01, 0.05, 0.1]
 
   batch_size:
     value: 128
 
   epochs:
-    value: 30
+    value: 15
 
   patience:
-    value: 5
+    value: 3
 
   pct_start:
-    value: 0.1
+    values: [0.1, 0.2]
 
   seed:
     value: 42
