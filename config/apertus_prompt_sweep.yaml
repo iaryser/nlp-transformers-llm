@@ -1,0 +1,20 @@
+name: apertus-prompt-sweep
+program: src/llm_prompting.py
+method: grid
+
+metric:
+  name: accuracy
+  goal: maximize
+
+parameters:
+  data_type:
+    values: [train, validation]
+  prompt_type:
+    values: [zero_shot, one_shot, few_shot]
+
+command:
+  - uv
+  - run
+  - python
+  - ${program}
+  - ${args}
