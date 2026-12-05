@@ -1,0 +1,10 @@
+Given the following observations, select the most
+plausible hypothesis that explains what happened.
+
+Observation 1: {observation_1}
+Observation 2: {observation_2}
+
+Hypothesis 1: {hypothesis_1}
+Hypothesis 2: {hypothesis_2}
+
+Respond only with 1 or 2.

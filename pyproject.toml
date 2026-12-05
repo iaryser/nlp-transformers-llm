@@ -5,9 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "accelerate>=1.16.0",
+    "bitsandbytes>=0.50.2",
     "datasets>=5.2.0",
     "matplotlib>=3.11.2",
     "rapidfuzz>=3.14.7",
+    "scikit-learn>=1.9.1",
     "torch>=2.15.0",
     "transformers>=5.23.0",
     "wandb>=0.31.2",

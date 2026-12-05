@@ -1,0 +1,32 @@
+Given two observations, select the most plausible hypothesis
+that explains what happened between them.
+
+Example 1:
+Observation 1: Sarah was hungry after work.
+Observation 2: Sarah was no longer hungry.
+Hypothesis 1: Sarah went for a walk.
+Hypothesis 2: Sarah ate dinner.
+Answer: 2
+
+Example 2:
+Observation 1: Tom noticed that his phone battery was low.
+Observation 2: His phone was fully charged.
+Hypothesis 1: Tom plugged his phone into a charger.
+Hypothesis 2: Tom turned up the screen brightness.
+Answer: 1
+
+Example 3:
+Observation 1: Emma was nervous about her upcoming exam.
+Observation 2: Emma was relieved when she received her grade.
+Hypothesis 1: Emma missed the exam.
+Hypothesis 2: Emma studied hard and passed the exam.
+Answer: 2
+
+Now solve the following task:
+Observation 1: {observation_1}
+Observation 2: {observation_2}
+Hypothesis 1: {hypothesis_1}
+Hypothesis 2: {hypothesis_2}
+
+Respond only with 1 or 2.
+Answer:
