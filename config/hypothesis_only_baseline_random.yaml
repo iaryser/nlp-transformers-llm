@@ -1,0 +1,40 @@
+name: hypothesis-only-baseline-random-init-bert-hyperparams
+program: src/train.py
+method: grid
+
+metric:
+  name: best_valid_accuracy
+  goal: maximize
+
+parameters:
+  model_type:
+    value: random
+  input_format:
+    value: hypothesis_only
+  classifier_lr:
+    value: 0.0001
+  encoder_lr:
+    value: 0.00001
+  classifier_dropout:
+    value: 0.2
+  classifier_hidden_dim:
+    value: 128
+  weight_decay:
+    value: 0.05
+  batch_size:
+    value: 64
+  epochs:
+    value: 15
+  pct_start: 
+    value: 0.2
+  patience: 
+    value: 3
+  seed:
+    value: 42
+    
+command:
+  - uv
+  - run
+  - python
+  - ${program}
+  - ${args}
