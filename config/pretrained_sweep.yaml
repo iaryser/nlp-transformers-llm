@@ -36,3 +36,11 @@ parameters:
 
   seed:
     value: 42
+
+
+command:
+  - uv
+  - run
+  - python
+  - ${program}
+  - ${args}

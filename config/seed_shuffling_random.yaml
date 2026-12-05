@@ -29,3 +29,10 @@ parameters:
     value: 3
   seed:
     values: [42, 99, 300, 256, 21]
+
+command:
+  - uv
+  - run
+  - python
+  - ${program}
+  - ${args}
