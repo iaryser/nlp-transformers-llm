@@ -21,7 +21,7 @@ def parse_args():
     parser.add_argument("--data_type", type=str, choices=["train", "validation", "test"], default="train")
     parser.add_argument(
         "--prompt_type", type=str, 
-        choices=["zero_shot", "one_shot", "one_shot_reversed" "few_shot", "few_shot_reversed", "few_shot_balanced"],
+        choices=["zero_shot", "one_shot", "one_shot_reversed", "few_shot", "few_shot_reversed", "few_shot_balanced"],
         default="zero_shot"
     )
     
