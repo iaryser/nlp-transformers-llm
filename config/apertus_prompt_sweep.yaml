@@ -10,7 +10,7 @@ parameters:
   data_type:
     values: [train, validation]
   prompt_type:
-    values: [zero_shot, one_shot, few_shot]
+    values: [zero_shot, one_shot, one_shot_reversed, few_shot, few_shot_reversed, few_shot_balanced]
 
 command:
   - uv
