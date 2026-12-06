@@ -8,7 +8,10 @@ import matplotlib.pyplot as plt
 import argparse
 import json
 import wandb
+import logging
 
+
+logging.getLogger("bitsandbytes.autograd._functions").setLevel(logging.ERROR)
 
 model_name = "swiss-ai/Apertus-8B-Instruct-2509"
 device = "cuda"
