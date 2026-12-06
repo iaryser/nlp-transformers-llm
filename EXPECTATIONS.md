@@ -14,11 +14,11 @@ I expect this model to perform only slightly above random guessing, since it mus
 
 I expect pretrained BERT to outperform the randomly initialized model by leveraging its contextual language representations. Bhagavatula et al. (2020) achieved approximately 69% accuracy with fine-tuned BERT-large. 
 
-### Model 3: Qwen3-32B (Prompt Engineering)
+### Model 3: Apertus-8B-Instruct (Prompt Engineering)
 
-**Expected best test accuracy: 80%**
+**Expected best test accuracy: 75%**
 
-I expect Qwen3-32B to achieve the highest accuracy due to its significantly larger parameter count, extensive pretraining, and reasoning capabilities. With carefully designed prompts, I expect it to outperform both BERT models without task-specific fine-tuning.
+I expect Apertus to achieve the highest accuracy due to its significantly larger parameter count (8B vs 110M), extensive pretraining, and reasoning capabilities. With carefully designed prompts, I expect it to outperform both BERT models without task-specific fine-tuning.
 
 ### Reference
 
