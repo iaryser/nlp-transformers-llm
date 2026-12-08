@@ -115,7 +115,6 @@ def main(args):
     print(f"Accuracy over {args.data_type} is: {accuracy}")
     
     wandb.log({
-        "accuracy": accuracy,
         f"{args.data_type}_accuracy": accuracy,
         "correct_predictions": correct,
         "incorrect_predictions": len(errors)
