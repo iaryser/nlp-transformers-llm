@@ -39,7 +39,7 @@ def collate_fn(batch) -> dict[str, torch.Tensor]:
     return result
     
     
-def load_data(type: str, input_format: str, batch_size: int, collate_fn) \
+def load_data(type: str, input_format: str, batch_size: int, collate_fn, shuffle=None) \
     -> DataLoader:
     datasets = load_from_disk(f"data/processed/{input_format}")
     
@@ -53,5 +53,5 @@ def load_data(type: str, input_format: str, batch_size: int, collate_fn) \
         datasets[type],
         batch_size=batch_size,
         collate_fn=collate_fn,
-        shuffle=(type == "Train")
+        shuffle=(type == "Train") if shuffle == None else shuffle
     )

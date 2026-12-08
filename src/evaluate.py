@@ -1,217 +1,368 @@
-import argparse
-import csv
-import os
-from pathlib import Path
 
-import torch
-import wandb
 from datasets import load_dataset
-from torch import nn
-
+from pathlib import Path
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig, AutoTokenizer
+from tqdm.auto import tqdm
+from sklearn.metrics import ConfusionMatrixDisplay
 from data_loading import load_data, collate_fn
 from models.bert import TransformerClassifier
-from preprocessing import tokenize_dataset
+from torch import nn
 
-DATASET_NAME = "amarfurt/art-nlp-hs26"
-CLASS_NAMES = ["Hypothesis 1", "Hypothesis 2"]
-
-
-def parse_args():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run_ids", nargs="+", required=True)
-    return parser.parse_args()
+import torch
+import matplotlib.pyplot as plt
+import wandb
+import logging
+import yaml
+import json
 
 
-def build_model(config):
-    if config["model_type"] not in ("random", "pretrained"):
-        raise ValueError(f"Unknown model: {config['model_type']}")
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+logging.getLogger("bitsandbytes.autograd._functions").setLevel(logging.ERROR)
 
-    # Both model types have the same BERT architecture. There is no need
-    # to download pretrained weights: the complete checkpoint replaces them.
-    return TransformerClassifier(
-        pretrained=False,
-        classifier_hidden_dim=config["classifier_hidden_dim"],
-        classifier_dropout=config["classifier_dropout"],
+
+def evaluate_bert(model_config, config, datasets):
+
+    entity = config["wandb"]["entity"]
+    project = config["wandb"]["project"]
+    model_name = model_config["name"]
+
+    # Retrieve original training configuration
+    training_run = wandb.Api().run(
+        f"{entity}/{project}/{model_config['run_id']}"
     )
-
-
-@torch.inference_mode()
-def evaluate_model(model, loader, device):
-    model.eval()
-    criterion = nn.CrossEntropyLoss(reduction="sum")
-    total_loss = 0.0
-    all_labels = []
-    all_probabilities = []
-
-    for batch in loader:
-        logits = model(
-            batch["input_ids"].to(device),
-            batch["attention_mask"].to(device),
-            batch["token_type_ids"].to(device),
-        )
-        labels = batch["labels"].to(device)
-
-        total_loss += criterion(logits, labels).item()
-        all_labels.append(labels.cpu())
-        all_probabilities.append(logits.softmax(dim=1).cpu())
-
-    if not all_labels:
-        raise ValueError("The dataset is empty.")
-
-    labels = torch.cat(all_labels)
-    probabilities = torch.cat(all_probabilities)
-    predictions = probabilities.argmax(dim=1)
-
-    return {
-        "accuracy": (predictions == labels).float().mean().item(),
-        "loss": total_loss / len(labels),
-        "labels": labels,
-        "predictions": predictions,
-        "probabilities": probabilities,
-    }
-
-
-def verify_test_alignment(raw_test, processed_test, input_format):
-    # Preprocessing preserves row order but removes original text.
-    # Verify that the freshly loaded raw examples match the saved inputs.
-    expected = tokenize_dataset(raw_test, input_format=input_format)
-    if len(expected) != len(processed_test):
-        raise ValueError("Raw and processed test sets have different lengths.")
-
-    for i, example in enumerate(expected):
-        actual = processed_test[i]
-        if any(actual[key] != value for key, value in example.items()):
-            raise ValueError(f"Raw/processed test mismatch at index {i}.")
-
-
-def build_prediction_rows(raw_test, result):
-    rows = []
-    for i, (label, prediction, probabilities) in enumerate(zip(
-        result["labels"].tolist(),
-        result["predictions"].tolist(),
-        result["probabilities"].tolist(),
-    )):
-        example = raw_test[i]
-        if label != example["label"] - 1:
-            raise ValueError(f"Label mismatch at test index {i}.")
-
-        rows.append({
-            "example_id": i,
-            "observation_1": example["observation_1"],
-            "observation_2": example["observation_2"],
-            "hypothesis_1": example["hypothesis_1"],
-            "hypothesis_2": example["hypothesis_2"],
-            # Restore the original ART labels (1 and 2).
-            "true_label": label + 1,
-            "predicted_label": prediction + 1,
-            "correct": label == prediction,
-            "probability_h1": probabilities[0],
-            "probability_h2": probabilities[1],
-            "confidence": probabilities[prediction],
-        })
-    return rows
-
-
-def write_csv(path, rows, fieldnames):
-    with path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def save_confusion_matrix(path, result):
-    # Rows = ground truth, columns = predicted hypothesis.
-    counts = torch.bincount(
-        2 * result["labels"] + result["predictions"], minlength=4
-    ).reshape(2, 2).tolist()
-    rows = [
-        {"actual": name, "Hypothesis 1": row[0], "Hypothesis 2": row[1]}
-        for name, row in zip(CLASS_NAMES, counts)
-    ]
-    write_csv(path, rows, ["actual", *CLASS_NAMES])
-
-
-def main(args):
-    entity = "nlp-hs26-timo-ryser"
-    project = "nlp-art-project-2"
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    api = wandb.Api()
-    raw_test = load_dataset(DATASET_NAME, split="test")
-    verified_formats = set()
+    training_config = training_run.config
 
     with wandb.init(
         entity=entity,
         project=project,
+        name=model_name,
+        group=config["wandb"]["group"],
         job_type="evaluation",
-        name="final-model-evaluation",
-        config={"evaluated_run_ids": args.run_ids},
+        config={
+            **model_config,
+            "model_type": training_config["model_type"],
+            "classifier_hidden_dim": training_config["classifier_hidden_dim"],
+            "classifier_dropout": training_config["classifier_dropout"]
+        }
     ) as evaluation_run:
-        for run_id in args.run_ids:
-            training_run = api.run(f"{entity}/{project}/{run_id}")
-            config = dict(training_run.config)
-            # Older full-input training runs did not log input_format.
-            input_format = config.get("input_format", "fully_connected")
-            prefix = f"{config['model_type']}/{input_format}/{run_id}"
-            print(f"\nEvaluating {training_run.name}")
 
-            model = build_model(config)
-            artifact_name = f"{entity}/{project}/model-{run_id}:v0"
-            artifact = evaluation_run.use_artifact(artifact_name)
-            checkpoint_path = Path(artifact.download()) / f"{run_id}.pt"
-            state_dict = torch.load(
-                checkpoint_path, map_location="cpu", weights_only=True
+        # Retrieve weights from checkpoint
+        artifact_name = (
+            f"{entity}/{project}/model-{model_config['run_id']}"
+            f":{model_config['artifact_version']}"
+        )
+
+        artifact = evaluation_run.use_artifact(artifact_name)
+        checkpoint_path = Path(artifact.download()) / f"{model_config['run_id']}.pt"
+
+        state_dict = torch.load(
+            checkpoint_path,
+            map_location="cpu",
+            weights_only=True
+        )
+
+        # The checkpoint replaces the initialized weights
+        model = TransformerClassifier(
+            pretrained=False,
+            classifier_hidden_dim=training_config["classifier_hidden_dim"],
+            classifier_dropout=training_config["classifier_dropout"]
+        )
+
+        model.load_state_dict(state_dict)
+        del state_dict
+
+        model.to(device)
+        model.eval()
+
+        # Evaluate all dataset splits within the same W&B run
+        for eval_type, data in datasets.items():
+            loader = load_data(
+                type=eval_type.capitalize(),
+                input_format=model_config["input_format"],
+                batch_size=128,
+                collate_fn=collate_fn,
+                shuffle=False
             )
-            model.load_state_dict(state_dict)
-            del state_dict
-            model.to(device)
 
-            metrics = {}
-            for split in ("Train", "Validation", "Test"):
-                loader = load_data(
-                    split,
-                    input_format=input_format,
-                    batch_size=config["batch_size"],
-                    collate_fn=collate_fn,
+            criterion = nn.CrossEntropyLoss(reduction="sum")
+
+            total_loss = 0.0
+            all_probabilities = []
+            all_labels = []
+
+            with torch.inference_mode():
+                for batch in tqdm(
+                    loader,
+                    desc=f"Evaluating {model_name} on {eval_type}"
+                ):
+
+                    logits = model(
+                        batch["input_ids"].to(device),
+                        batch["attention_mask"].to(device),
+                        batch["token_type_ids"].to(device)
+                    )
+
+                    labels = batch["labels"].to(device)
+
+                    total_loss += criterion(logits, labels).item()
+
+                    all_labels.append(labels.cpu())
+                    all_probabilities.append(logits.softmax(dim=1).cpu())
+
+            labels = torch.cat(all_labels)
+            probabilities = torch.cat(all_probabilities) #[dataset_size, 2]
+            predictions = probabilities.argmax(dim=1)
+
+            # Check alignment with the original dataset
+            assert labels.tolist() == [
+                label - 1 for label in data["label"]
+            ], "Raw and processed labels do not align"
+
+            accuracy = (predictions == labels).float().mean().item()
+            loss = total_loss / len(labels)
+
+
+            #Retrieving stuff we need for Confusion Matrix
+            errors = []
+            y_pred = []
+            y_true = []
+
+            for i, sample in enumerate(data):
+
+                prediction = predictions[i].item() + 1 #item gives us scalar
+                label = sample["label"]
+
+                y_pred.append(prediction)
+                y_true.append(label)
+
+                if prediction != label:
+                    errors.append({
+                        **sample,
+                        "prediction": prediction,
+                        "confidence": probabilities[i].max().item()
+                    })
+
+            results = {
+                "accuracy": accuracy,
+                "loss": loss,
+                "errors": errors
+            }
+
+            log_results(
+                evaluation_run,
+                model_name,
+                eval_type,
+                results,
+                y_true,
+                y_pred
+            )
+
+        del model
+
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
+
+def evaluate_apertus(config, datasets):
+
+    apertus_config = config["apertus"]
+    model_name = f"apertus-{apertus_config['prompt_type']}"
+
+    with wandb.init(
+        entity=config["wandb"]["entity"],
+        project=config["wandb"]["project"],
+        name=model_name,
+        group=config["wandb"]["group"],
+        job_type="evaluation",
+        config={
+            **apertus_config,
+            "model_type": "llm"
+        }
+    ) as evaluation_run:
+
+        with open(apertus_config["prompt_path"], "r", encoding="utf-8") as f:
+            prompt_template = f.read()
+
+        quantization_config = BitsAndBytesConfig(load_in_8bit=True)
+
+        model = AutoModelForCausalLM.from_pretrained(
+            apertus_config["model_name"],
+            dtype="auto",
+            quantization_config=quantization_config,
+            device_map="auto"
+        )
+
+        model.eval()
+
+        tokenizer = AutoTokenizer.from_pretrained(apertus_config["model_name"])
+
+        allowed_tokens = []
+
+        for answer in ["1", "2"]:
+            ids = tokenizer.encode(answer, add_special_tokens=False)
+            assert len(ids) == 1
+            allowed_tokens.append(ids[0])
+
+        # Evaluate all dataset splits within the same W&B run
+        for eval_type, data in datasets.items():
+
+            correct = 0
+            total = len(data)
+
+            y_true = []
+            y_pred = []
+            errors = []
+
+            for sample in tqdm(
+                data,
+                desc=f"Evaluating Apertus on {eval_type}"
+            ):
+
+                prompt = prompt_template.format(**sample)
+
+                messages = [{"role": "user", "content": prompt}]
+
+                inputs = tokenizer.apply_chat_template(
+                    messages,
+                    add_generation_prompt=True,
+                    tokenize=True,
+                    return_dict=True,
+                    return_tensors="pt"
+                ).to(device)
+
+                output = model.generate(
+                    **inputs,
+                    max_new_tokens=apertus_config["max_new_tokens"],
+                    do_sample=apertus_config["do_sample"],
+                    prefix_allowed_tokens_fn=(lambda batch_id, ids: allowed_tokens)
                 )
-                if split == "Test" and input_format not in verified_formats:
-                    verify_test_alignment(raw_test, loader.dataset, input_format)
-                    verified_formats.add(input_format)
 
-                result = evaluate_model(model, loader, device)
-                metrics[f"{prefix}/{split.lower()}_accuracy"] = result["accuracy"]
-                metrics[f"{prefix}/{split.lower()}_loss"] = result["loss"]
-                print(f"{split}: accuracy={result['accuracy']:.2%}, "
-                      f"loss={result['loss']:.4f}")
+                prediction = int(tokenizer.decode(output[0, -1:]))
+                label = int(sample["label"])
 
-            # The last evaluated split is Test. Its loader is not shuffled.
-            test_result = result
-            rows = build_prediction_rows(raw_test, test_result)
-            errors = [row for row in rows if not row["correct"]]
-            errors.sort(key=lambda row: row["confidence"], reverse=True)
-            fields = list(rows[0])
+                y_pred.append(prediction)
+                y_true.append(label)
 
-            output_dir = Path("evaluation_results") / run_id
-            output_dir.mkdir(parents=True, exist_ok=True)
-            write_csv(output_dir / "predictions.csv", rows, fields)
-            write_csv(output_dir / "errors.csv", errors, fields)
-            save_confusion_matrix(output_dir / "confusion_matrix.csv", test_result)
+                if prediction == label:
+                    correct += 1
+                else:
+                    errors.append({
+                        **sample,
+                        "prediction": prediction
+                    })
 
-            metrics[f"{prefix}/confusion_matrix"] = wandb.plot.confusion_matrix(
-                y_true=test_result["labels"].tolist(),
-                preds=test_result["predictions"].tolist(),
-                class_names=CLASS_NAMES,
+            accuracy = correct / total
+
+            results = {
+                "accuracy": accuracy,
+                "errors": errors
+            }
+
+            log_results(
+                evaluation_run,
+                model_name,
+                eval_type,
+                results,
+                y_true,
+                y_pred
             )
-            metrics[f"{prefix}/misclassified_examples"] = wandb.Table(
-                columns=fields,
-                data=[[row[field] for field in fields] for row in errors],
-            )
-            evaluation_run.log(metrics)
-            print(f"Saved {len(errors)} errors to {output_dir / 'errors.csv'}")
 
-            del model
-            if device.type == "cuda":
-                torch.cuda.empty_cache()
+        del model
+
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
+
+def log_results(run, model_name, eval_type, results, y_true, y_pred):
+
+    accuracy = results["accuracy"]
+
+    output_dir = Path("evaluation_results") / model_name
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    metrics = {
+        f"eval/{eval_type}_accuracy": accuracy
+    }
+
+    if "loss" in results:
+        metrics[f"eval/{eval_type}_loss"] = results["loss"]
+
+    ConfusionMatrixDisplay.from_predictions(
+        y_true,
+        y_pred,
+        labels=[1, 2],
+        display_labels=["Hypothesis 1", "Hypothesis 2"],
+        cmap="Blues"
+    )
+
+    plt.title(f"{model_name} - {eval_type} - Accuracy: {accuracy:.2%}")
+    plt.tight_layout()
+
+    matrix_path = output_dir / f"confusion_matrix_{eval_type}.png"
+
+    plt.savefig(matrix_path, dpi=300)
+    plt.close()
+
+    metrics[f"eval/{eval_type}_confusion_matrix"] = wandb.Image(
+        str(matrix_path)
+    )
+
+    # Upload misclassified test examples for error analysis
+    if eval_type == "test":
+
+        columns = [
+            "observation_1",
+            "observation_2",
+            "hypothesis_1",
+            "hypothesis_2",
+            "label",
+            "prediction",
+            "confidence"
+        ]
+
+        metrics["eval/test_misclassified_examples"] = wandb.Table(
+            columns=columns,
+            data=[
+                [error.get(column) for column in columns]
+                for error in results["errors"]
+            ]
+        )
+
+    run.log(metrics)
+
+    save_results(
+        f"{eval_type}_results",
+        model_name,
+        results
+    )
+
+    print(f"{model_name} | {eval_type} | Accuracy: {accuracy:.2%}")
+
+
+def save_results(file_name, model, results):
+
+    output_dir = Path("evaluation_results") / model
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    with open(output_dir / f"{file_name}.json", "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=4)
+
+
+def main():
+
+    with open("config/evaluation.yaml", "r") as f:
+        config = yaml.safe_load(f)
+
+    datasets = {
+        split: load_dataset(config["dataset"]["name"], split=split)
+        for split in config["dataset"]["splits"]
+    }
+
+    for bert_config in config["bert"]:
+        evaluate_bert(bert_config, config, datasets)
+
+    evaluate_apertus(config, datasets)
 
 
 if __name__ == "__main__":
-    main(parse_args())
+    main()
