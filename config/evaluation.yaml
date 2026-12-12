@@ -13,17 +13,6 @@ bert:
     artifact_version: v0
     input_format : fully_connected
 
-  - name: random-bert-hypothesis-only
-    run_id: "YOUR_RUN_ID"
-    artifact_version: v0
-    input_format : hypothesis_only
-
-  - name: pretrained-bert-hypothesis-only
-    run_id: "YOUR_RUN_ID"
-    artifact_version: v0
-    input_format : hypothesis_only
-    
-
 apertus:
   model_name: swiss-ai/Apertus-8B-Instruct-2509
   prompt_type: zero_shot_ensemble

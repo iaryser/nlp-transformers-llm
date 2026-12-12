@@ -77,9 +77,6 @@ def evaluate_bert(model_config, config, datasets):
 
         # Evaluate all dataset splits within the same W&B run
         for eval_type, data in datasets.items():
-            
-            if model_config["input_format"] == "hypothesis_only" and eval_type == "test":
-                continue
                 
             loader = load_data(
                 type=eval_type.capitalize(),
