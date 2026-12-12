@@ -76,6 +76,10 @@ def evaluate_bert(model_config, config, datasets):
 
         # Evaluate all dataset splits within the same W&B run
         for eval_type, data in datasets.items():
+            
+            if model_config["input_format"] == "hypothesis_only" and eval_type == "test":
+                continue
+                
             loader = load_data(
                 type=eval_type.capitalize(),
                 input_format=model_config["input_format"],
@@ -124,6 +128,7 @@ def evaluate_bert(model_config, config, datasets):
 
             #Retrieving stuff we need for Confusion Matrix
             errors = []
+            correct_predictions = []
             y_pred = []
             y_true = []
 
@@ -141,11 +146,18 @@ def evaluate_bert(model_config, config, datasets):
                         "prediction": prediction,
                         "confidence": probabilities[i].max().item()
                     })
+                else:
+                    correct_predictions.append({
+                        **sample,
+                        "prediction": prediction,
+                        "confidence": probabilities[i].max().item()
+                    })
 
             results = {
                 "accuracy": accuracy,
                 "loss": loss,
-                "errors": errors
+                "errors": errors,
+                "correct_predictions": correct_predictions
             }
 
             log_results(
@@ -212,6 +224,7 @@ def evaluate_apertus(config, datasets):
             y_true = []
             y_pred = []
             errors = []
+            correct_predictions = []
 
             for sample in tqdm(
                 data,
@@ -234,10 +247,16 @@ def evaluate_apertus(config, datasets):
                     **inputs,
                     max_new_tokens=apertus_config["max_new_tokens"],
                     do_sample=apertus_config["do_sample"],
-                    prefix_allowed_tokens_fn=(lambda batch_id, ids: allowed_tokens)
+                    prefix_allowed_tokens_fn=(lambda batch_id, ids: allowed_tokens),
+                    return_dict_in_generate=True,
+                    output_scores=True
                 )
-
-                prediction = int(tokenizer.decode(output[0, -1:]))
+                
+                logits = output.scores[0][0, allowed_tokens]
+                probabilities = logits.float().softmax(dim=-1)
+                
+                confidence = probabilities.max().item()
+                prediction = probabilities.argmax().item() + 1
                 label = int(sample["label"])
 
                 y_pred.append(prediction)
@@ -245,17 +264,24 @@ def evaluate_apertus(config, datasets):
 
                 if prediction == label:
                     correct += 1
+                    correct_predictions.append({
+                        **sample,
+                        "prediction": prediction,
+                        "confidence": confidence
+                    })
                 else:
                     errors.append({
                         **sample,
-                        "prediction": prediction
+                        "prediction": prediction,
+                        "confidence": confidence
                     })
 
             accuracy = correct / total
 
             results = {
                 "accuracy": accuracy,
-                "errors": errors
+                "errors": errors,
+                "correct_predictions": correct_predictions
             }
 
             log_results(
@@ -306,27 +332,6 @@ def log_results(run, model_name, eval_type, results, y_true, y_pred):
     metrics[f"eval/{eval_type}_confusion_matrix"] = wandb.Image(
         str(matrix_path)
     )
-
-    # Upload misclassified test examples for error analysis
-    if eval_type == "test":
-
-        columns = [
-            "observation_1",
-            "observation_2",
-            "hypothesis_1",
-            "hypothesis_2",
-            "label",
-            "prediction",
-            "confidence"
-        ]
-
-        metrics["eval/test_misclassified_examples"] = wandb.Table(
-            columns=columns,
-            data=[
-                [error.get(column) for column in columns]
-                for error in results["errors"]
-            ]
-        )
 
     run.log(metrics)
 
