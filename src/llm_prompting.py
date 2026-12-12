@@ -18,10 +18,11 @@ device = "cuda"
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data_type", type=str, choices=["train", "validation", "test"], default="train")
+    parser.add_argument("--data_type", type=str, choices=["train", "validation", "test"], default="validation")
     parser.add_argument(
         "--prompt_type", type=str, 
-        choices=["zero_shot", "one_shot", "one_shot_reversed", "few_shot", "few_shot_reversed", "few_shot_balanced"],
+        choices=["zero_shot", "zero_shot_swapped", "one_shot", "one_shot_reversed", "few_shot", 
+                 "few_shot_reversed", "few_shot_balanced", "contrastive", "temporal"],
         default="zero_shot"
     )
     
@@ -94,6 +95,10 @@ def main(args):
         )
 
         prediction = int(tokenizer.decode(output[0, -1:])) #[batch_side, input_length + generated_length]
+        
+        if args.prompt_type == "zero_shot_swapped":
+            prediction = 3 - prediction
+            
         label = int(sample["label"])
 
         y_pred.append(prediction)

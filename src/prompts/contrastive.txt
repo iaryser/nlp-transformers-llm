@@ -1,0 +1,10 @@
+Observation 1: {observation_1}
+Observation 2: {observation_2}
+
+Hypothesis 1: {hypothesis_1}
+Hypothesis 2: {hypothesis_2}
+
+Compare both hypotheses. 
+Select the hypothesis that best explains both observations, introduces the fewest unsupported assumptions, and contains no contradictions.
+
+Respond only with 1 or 2.

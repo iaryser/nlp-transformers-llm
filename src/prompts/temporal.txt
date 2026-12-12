@@ -1,0 +1,10 @@
+Beginning of a story: {observation_1}
+End of the story: {observation_2}
+
+Possible intermediate events:
+1: {hypothesis_1}
+2: {hypothesis_2}
+
+Select the intermediate event that creates the most coherent chronological and causal connection between the beginning and the end of the story.
+
+Respond only with 1 or 2.
