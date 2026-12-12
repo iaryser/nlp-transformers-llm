@@ -9,6 +9,7 @@ import argparse
 import json
 import wandb
 import logging
+import torch
 
 
 logging.getLogger("bitsandbytes.autograd._functions").setLevel(logging.ERROR)
@@ -22,11 +23,27 @@ def parse_args():
     parser.add_argument(
         "--prompt_type", type=str, 
         choices=["zero_shot", "zero_shot_swapped", "one_shot", "one_shot_reversed", "few_shot", 
-                 "few_shot_reversed", "few_shot_balanced", "contrastive", "temporal"],
+                 "few_shot_reversed", "few_shot_balanced", "contrastive", "temporal", "zero_shot_ensemble"],
         default="zero_shot"
     )
     
     return parser.parse_args()
+
+@torch.inference_mode()
+def get_probabilities(model, tokenizer, prompt, allowed_tokens):
+    messages = [{"role": "user", "content": prompt}]
+
+    inputs = tokenizer.apply_chat_template(
+        messages,
+        add_generation_prompt=True,
+        tokenize=True,
+        return_dict=True,
+        return_tensors="pt"
+    ).to(device)
+
+    logits = model(**inputs).logits[0, -1, :]
+
+    return logits[allowed_tokens].float().softmax(dim=-1)
 
 def main(args):
     wandb.init(
@@ -36,13 +53,19 @@ def main(args):
         config={
             **vars(args),
             "model_name": model_name,
-            "do_sample": False,
-            "max_new_tokens": 1,
-            "constrained_decoding": True
+            "inference_method": "direct_logit_scoring",
+            "order_ensembling": args.prompt_type == "zero_shot_ensemble",
+            "quantization": "int8"
         }
     )
     
-    path = Path(f"src/prompts/{args.prompt_type}.txt")
+    prompt_type = args.prompt_type
+
+    if prompt_type == "zero_shot_ensemble":
+        prompt_type = "zero_shot"
+
+    path = Path(f"src/prompts/{prompt_type}.txt")
+    
     prompt_template = open(path).read()
     data = load_dataset("amarfurt/art-nlp-hs26", split=args.data_type)
     
@@ -75,30 +98,30 @@ def main(args):
     for i, sample in enumerate(tqdm(data), start=1):
         prompt = prompt_template.format(**sample)
 
-        messages = [
-            {"role": "user", "content": prompt}
-        ]
-
-        inputs = tokenizer.apply_chat_template( #input_ids, attention_mask
-            messages,
-            add_generation_prompt=True, #assistant (apertus) responds
-            tokenize=True,
-            return_dict=True,
-            return_tensors="pt"
-        ).to(device)
-
-        output = model.generate(
-            **inputs,
-            max_new_tokens=1,
-            do_sample=False,
-            prefix_allowed_tokens_fn=lambda batch_id, ids: allowed_tokens #model can only return tokens for 1 or 2
+        probs = get_probabilities(
+            model, tokenizer, prompt, allowed_tokens
         )
 
-        prediction = int(tokenizer.decode(output[0, -1:])) #[batch_side, input_length + generated_length]
-        
+        if args.prompt_type == "zero_shot_ensemble":
+            swapped_sample = {
+                **sample,
+                "hypothesis_1": sample["hypothesis_2"],
+                "hypothesis_2": sample["hypothesis_1"]
+            }
+
+            swapped_prompt = prompt_template.format(**swapped_sample)
+
+            swapped_probs = get_probabilities(
+                model, tokenizer, swapped_prompt, allowed_tokens
+            )
+
+            probs = (probs + swapped_probs.flip(0)) / 2
+
+        prediction = probs.argmax().item() + 1
+
         if args.prompt_type == "zero_shot_swapped":
             prediction = 3 - prediction
-            
+
         label = int(sample["label"])
 
         y_pred.append(prediction)
