@@ -7,6 +7,7 @@ from sklearn.metrics import ConfusionMatrixDisplay
 from data_loading import load_data, collate_fn
 from models.bert import TransformerClassifier
 from torch import nn
+from llm_prompting import get_probabilities
 
 import torch
 import matplotlib.pyplot as plt
@@ -233,27 +234,24 @@ def evaluate_apertus(config, datasets):
 
                 prompt = prompt_template.format(**sample)
 
-                messages = [{"role": "user", "content": prompt}]
-
-                inputs = tokenizer.apply_chat_template(
-                    messages,
-                    add_generation_prompt=True,
-                    tokenize=True,
-                    return_dict=True,
-                    return_tensors="pt"
-                ).to(device)
-
-                output = model.generate(
-                    **inputs,
-                    max_new_tokens=apertus_config["max_new_tokens"],
-                    do_sample=apertus_config["do_sample"],
-                    prefix_allowed_tokens_fn=(lambda batch_id, ids: allowed_tokens),
-                    return_dict_in_generate=True,
-                    output_scores=True
+                probabilities = get_probabilities(
+                    model, tokenizer, prompt, allowed_tokens
                 )
-                
-                logits = output.scores[0][0, allowed_tokens]
-                probabilities = logits.float().softmax(dim=-1)
+
+                if apertus_config["prompt_type"] == "zero_shot_ensemble":
+                    swapped_sample = {
+                        **sample,
+                        "hypothesis_1": sample["hypothesis_2"],
+                        "hypothesis_2": sample["hypothesis_1"]
+                    }
+
+                    swapped_prompt = prompt_template.format(**swapped_sample)
+
+                    swapped_probs = get_probabilities(
+                        model, tokenizer, swapped_prompt, allowed_tokens
+                    )
+
+                    probabilities = (probabilities + swapped_probs.flip(0)) / 2
                 
                 confidence = probabilities.max().item()
                 prediction = probabilities.argmax().item() + 1

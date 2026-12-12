@@ -26,11 +26,11 @@ bert:
 
 apertus:
   model_name: swiss-ai/Apertus-8B-Instruct-2509
-  prompt_type: zero_shot
+  prompt_type: zero_shot_ensemble
   prompt_path: src/prompts/zero_shot.txt
-  do_sample: false
-  max_new_tokens: 1
-  constrained_decoding: true
+  inference_method: direct_logit_scoring
+  order_ensembling: true
+  quantization: int8
   
 
 wandb:
