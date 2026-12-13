@@ -1,0 +1,25 @@
+- model_type: random
+  seed: 42
+  classifier_lr: 0.0001
+  encoder_lr: 0.00001
+  classifier_dropout: 0.2
+  classifier_hidden_dim: 128
+  weight_decay: 0.05
+  batch_size: 128
+  epochs: 15
+  pct_start: 0.2
+  patience: 3
+  input_format: fully_connected
+
+- model_type: pretrained
+  seed: 42
+  classifier_lr: 0.001
+  encoder_lr: 0.0001
+  classifier_dropout: 0.3
+  classifier_hidden_dim: 256
+  weight_decay: 0.1
+  batch_size: 128
+  epochs: 15
+  pct_start: 0.1
+  patience: 3
+  input_format: fully_connected

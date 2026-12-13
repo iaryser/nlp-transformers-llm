@@ -4,12 +4,12 @@ dataset:
 
 bert:
   - name: random-bert
-    run_id: "YOUR_RUN_ID"
+    run_id: m4qdd1cq
     artifact_version: v0
     input_format : fully_connected
 
   - name: pretrained-bert
-    run_id: "YOUR_RUN_ID"
+    run_id: 3wwmmmnd
     artifact_version: v0
     input_format : fully_connected
 
@@ -23,6 +23,6 @@ apertus:
   
 
 wandb:
-  entity: "YOUR_ENTITY"
-  project: "YOUR_PROJECT" 
+  entity: "WANDB_ENTITY"
+  project: "WANDB_PROJECT"
   group: final-evaluation
