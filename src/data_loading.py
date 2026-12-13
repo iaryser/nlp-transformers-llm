@@ -2,9 +2,7 @@ from datasets import load_from_disk
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer, DataCollatorWithPadding
 
-
 import torch
-from transformers import AutoTokenizer, DataCollatorWithPadding
 
 tokenizer = AutoTokenizer.from_pretrained("google-bert/bert-base-uncased")
 collator = DataCollatorWithPadding(tokenizer=tokenizer)
@@ -12,7 +10,7 @@ collator = DataCollatorWithPadding(tokenizer=tokenizer)
 def collate_fn(batch) -> dict[str, torch.Tensor]:
     batch_size = len(batch)
 
-    # Flatten: [batch_size, 2] -> [batch_size * 2]
+    # Flatten: [batch_size, 2, seq_len] -> [batch_size * 2, individual_seq_len]
     candidates = [
         {
             key: example[key][i]
@@ -23,11 +21,11 @@ def collate_fn(batch) -> dict[str, torch.Tensor]:
     ]
 
     # Automatically pad all fields
-    padded = collator(candidates)
+    padded = collator(candidates) #Dictionary holding the three keys and eahc key holds all the padded canidates [batch_size * 2, seq_len]
 
     # Restore candidate dimension
     result = {
-        key: value.reshape(batch_size, 2, -1) #-1 tells pytorch to figure this dimension out
+        key: value.reshape(batch_size, 2, -1) #Group candidates inside the keys together again [batch_sie, 2_candidates, seq_len]
         for key, value in padded.items()
     }
 
