@@ -227,5 +227,3 @@ keys/
 
 #wandb run artifacts
 wandb/
-
-evaluation_results

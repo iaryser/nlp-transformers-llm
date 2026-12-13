@@ -1,0 +1,546 @@
+{
+    "accuracy": 0.9964287877082825,
+    "loss": 0.014281495217127243,
+    "errors": [
+        {
+            "observation_1": "Ellie lived on a potato farm.",
+            "observation_2": "Ellie decided to stick to potato farming in the future.",
+            "hypothesis_1": "Ellie was getting bored farming potatoes.",
+            "hypothesis_2": "Ellie was getting bored farming potatoes.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5
+        },
+        {
+            "observation_1": "I decided I wanted to read a nonfiction book this afternoon.",
+            "observation_2": "I took my book home and proceeded to read it.",
+            "hypothesis_1": "I borrowed a book from the library.",
+            "hypothesis_2": "I borrowed a book from the bookstore.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.6966060996055603
+        },
+        {
+            "observation_1": "Shalil works as a product manager.",
+            "observation_2": "Shalil still got his yearly bonus.",
+            "hypothesis_1": "Shalil was jailed for extortion.",
+            "hypothesis_2": "Shalil was injured and missed 2 months work.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5704842209815979
+        },
+        {
+            "observation_1": "Sammy decides to go sledding on a weekend day.",
+            "observation_2": "When he gets home he warms up with a cup of hot chocolate.",
+            "hypothesis_1": "It was very hot outside.",
+            "hypothesis_2": "It was very cold outside.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.8415046334266663
+        },
+        {
+            "observation_1": "I couldn't sleep and was tossing and turning all night.",
+            "observation_2": "I slept in the next day.",
+            "hypothesis_1": "I fell asleep quickly.",
+            "hypothesis_2": "I never fell asleep.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.9991388320922852
+        },
+        {
+            "observation_1": "Jesse wanted to live debt free.",
+            "observation_2": "Now, he lives debt free.",
+            "hypothesis_1": "So Jesse made sure that her bills were paid on time, and she never took out credit cards.",
+            "hypothesis_2": "So Jesse made sure that her own bills were paid on time, and she never took out credit cards.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5505656003952026
+        },
+        {
+            "observation_1": "Lorraine has just hosted a terrific party.",
+            "observation_2": "She sleeps soundly after a long but enjoyable day.",
+            "hypothesis_1": "After the party, Lorraine goes to the hot tub.",
+            "hypothesis_2": "After the party, Lorraine goes right to bed.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5042381286621094
+        },
+        {
+            "observation_1": "Rex is getting ready for a party tonight.",
+            "observation_2": "Rex went on a long journey across the ocean.",
+            "hypothesis_1": "Rex thinks parties are boring and wanted to do something different.",
+            "hypothesis_2": "Rex had fun at the party.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.6037096381187439
+        },
+        {
+            "observation_1": "Kelly and her friends decided to go berry picking.",
+            "observation_2": "However to her dismay she ended up getting sick from eating them.",
+            "hypothesis_1": "The berries were ripe and delicious and Kelly's friends ate a ton of them.",
+            "hypothesis_2": "The berries were ripe and delicious and Kelly ate a ton of them.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.6259878873825073
+        },
+        {
+            "observation_1": "Lewis was walking downtown.",
+            "observation_2": "Lewis decided to keep the lucky silver dollar.",
+            "hypothesis_1": "He found himself in a silver dollar.",
+            "hypothesis_2": "he found himself in a silver dollar.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5
+        },
+        {
+            "observation_1": "One day Mom and Dad went out.",
+            "observation_2": "They didn't find anything by the time Mom and Dad returned.",
+            "hypothesis_1": "Their kids were asleep the whole time.",
+            "hypothesis_2": "mom and dad went to a local flea market.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.680051326751709
+        },
+        {
+            "observation_1": "The bulldozer had done a great job.",
+            "observation_2": "What they found surprised them.",
+            "hypothesis_1": "It dug up a lot of cool stuff.",
+            "hypothesis_2": "It broke down immediately.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.934684157371521
+        },
+        {
+            "observation_1": "Tom always thought his girlfriend's sister was cute.",
+            "observation_2": "He loved his girlfriend and didn't want to risk it.",
+            "hypothesis_1": "His girlfriend's sister wanted to sleep with him.",
+            "hypothesis_2": "Tom valued his relationship with his girlfriend.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.9354007244110107
+        },
+        {
+            "observation_1": "Ella loved to go to the cupcake store up the street from her house.",
+            "observation_2": "Today, they was excited to see a cupcake food truck down their street.",
+            "hypothesis_1": "Ella loved to walk into the store often.",
+            "hypothesis_2": "Ella didn't like walking to the store.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5384433269500732
+        },
+        {
+            "observation_1": "Jimmy loves pizza.",
+            "observation_2": "He is very satisfied with his pizza.",
+            "hypothesis_1": "Jimmy got a large pepperoni pizza.",
+            "hypothesis_2": "Jimmy became allergic to pizza.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.8888962268829346
+        },
+        {
+            "observation_1": "Maria was laying in bed trying to sleep.",
+            "observation_2": "Finally, she jumped out of bed to turn up the heater.",
+            "hypothesis_1": "Maria was very cold.",
+            "hypothesis_2": "Maria was very hot.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.8912901282310486
+        },
+        {
+            "observation_1": "Seth saw the garbage can in his kitchen was full.",
+            "observation_2": "Garbage went everywhere!",
+            "hypothesis_1": "He went to pull the bag out of the can but it ripped.",
+            "hypothesis_2": "He went to pull the bag out of the can and threw it in the bin.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.6178783178329468
+        },
+        {
+            "observation_1": "The nastiest thing happened to Jimmy.",
+            "observation_2": "Jimmy ate another chip from the bag.",
+            "hypothesis_1": "And it happened immediately.",
+            "hypothesis_2": "But it was a long time ago.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.9374601244926453
+        },
+        {
+            "observation_1": "Gwen was proud of her collection of delicate porcelain cups.",
+            "observation_2": "Gwen shrieked seeing the niece playing tea party with her cups.",
+            "hypothesis_1": "Gwen considered and would sell her collection at a yard sale.",
+            "hypothesis_2": "Gwen considered her collection valuable and would sell it.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5278514623641968
+        },
+        {
+            "observation_1": "It was Abby's first day of school.",
+            "observation_2": "Abby finally breathed a sigh of relief.",
+            "hypothesis_1": "Abby didn't relax until she heard the first bell.",
+            "hypothesis_2": "Abby didn't relax until she heard the last bell.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5390583872795105
+        },
+        {
+            "observation_1": "Julie saw something weird.",
+            "observation_2": "The tooth fairy came.",
+            "hypothesis_1": "Julie went back to sleep with her tooth under her pillow.",
+            "hypothesis_2": "Julie went back to sleep with her shoes under her pillow.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5416384339332581
+        },
+        {
+            "observation_1": "Maria had a pain in her jaw.",
+            "observation_2": "She now tries to not be so lazy about her teeth.",
+            "hypothesis_1": "Maria had to get a tooth pulled.",
+            "hypothesis_2": "Maria had to get all her teeth pulled.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.605459451675415
+        },
+        {
+            "observation_1": "A woman got tired of her cat clawing up her couch.",
+            "observation_2": "He turned his nose up disdainfully and resumed clawing the couch.",
+            "hypothesis_1": "The woman sprayed the cat with vodka.",
+            "hypothesis_2": "The woman sprayed the cat with a water bottle.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.8798284530639648
+        },
+        {
+            "observation_1": "Gina couldn't turn on the water hose.",
+            "observation_2": "Gina fixed herself some lunch.",
+            "hypothesis_1": "Gina became frustrated and went inside.",
+            "hypothesis_2": "Gina became frustrated and went to the store.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.924167275428772
+        },
+        {
+            "observation_1": "Jane and Shawn were close friends.",
+            "observation_2": "Shawn missed Jane every day.",
+            "hypothesis_1": "Jane had to move away to Colorado.",
+            "hypothesis_2": "Jane and Shawn were enemies.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5133401155471802
+        },
+        {
+            "observation_1": "Kevin saw an endangered animal on the hiking trail.",
+            "observation_2": "They told him there were only 10 left in the world!",
+            "hypothesis_1": "Kevin took it to a slaughterhouse for help.",
+            "hypothesis_2": "Keving took it to a zoo for help.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.9053437113761902
+        },
+        {
+            "observation_1": "A blonde lady with a rat tail had a son.",
+            "observation_2": "He quit trying to be a star and started working at McDonalds.",
+            "hypothesis_1": "The son made it big one day.",
+            "hypothesis_2": "The son went on a lot of auditions but never landed a part.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.7134408354759216
+        },
+        {
+            "observation_1": "Amy's grandmother took her to Sally's Beauty Supply.",
+            "observation_2": "Her grandmother wouldn't pay that much so she chose a cheaper one.",
+            "hypothesis_1": "She died on the way.",
+            "hypothesis_2": "Amy found an expensive hair color.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.9286352396011353
+        },
+        {
+            "observation_1": "Barry is very tall.",
+            "observation_2": "Barry will never sleep in a normal bed again.",
+            "hypothesis_1": "Barry bought a bed for very tall people and his feet did not hang off the end.",
+            "hypothesis_2": "Barry bought a couch for tall people and his feet hung off the end.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5780006051063538
+        },
+        {
+            "observation_1": "David and Mia rarely got to go out since they had young children.",
+            "observation_2": "David and Mia decided to leave the movie.",
+            "hypothesis_1": "They took their children to the movie but the children would not be quiet.",
+            "hypothesis_2": "They took their children to the movie and the children were so quiet.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5608789920806885
+        },
+        {
+            "observation_1": "Jim was tired with work, so he dropped out and went on an adventure.",
+            "observation_2": "Luckily, Jim found a town and was able to make it home safe.",
+            "hypothesis_1": "jim's car broke down before he could start his adventure.",
+            "hypothesis_2": "Jim's car was fixed before he started his adventure.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.984124481678009
+        },
+        {
+            "observation_1": "Johnny took keyboard lessons as a child.",
+            "observation_2": "He loved playing after that.",
+            "hypothesis_1": "Johnny took a break from playing.",
+            "hypothesis_2": "Johnny took a break from playing.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5
+        },
+        {
+            "observation_1": "My father was really upset.",
+            "observation_2": "But, somethings are just unforgivable.",
+            "hypothesis_1": "My brother broke my father's favorite mug.",
+            "hypothesis_2": "My father broke my brother's favorite mug.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.7481034398078918
+        },
+        {
+            "observation_1": "My room was a mess.",
+            "observation_2": "My room was sparkling clean.",
+            "hypothesis_1": "I decided to clean it today.",
+            "hypothesis_2": "I decided to clean it later.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5289190411567688
+        },
+        {
+            "observation_1": "Randy was looking for a college that would give merit scholarships.",
+            "observation_2": "He found one that used its football income to fund merit scholarships.",
+            "hypothesis_1": "he was looking for one that used football income.",
+            "hypothesis_2": "He was looking for one that used his father's income.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.9180377721786499
+        },
+        {
+            "observation_1": "Tony really wanted to be strong and healthy.",
+            "observation_2": "After six months Tony was big, strong and proud of his accomplishment",
+            "hypothesis_1": "Tony set a strict regimen for himself.",
+            "hypothesis_2": "Tony set a strict regimen for his friend.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.7103702425956726
+        },
+        {
+            "observation_1": "Twas the night after the first day of junior high.",
+            "observation_2": "She wanted to go 2nd because she knew hers was the better day.",
+            "hypothesis_1": "Sarah sat with her mom in the classroom to talk about their days.",
+            "hypothesis_2": "Sarah sat with her mom on the couch to talk about their days.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.509292483329773
+        },
+        {
+            "observation_1": "Alec's daughter wanted more blocks to play with.",
+            "observation_2": "Alec and his wife decided to go to the movies.",
+            "hypothesis_1": "Alec's daughter screamed and demanded more blocks.",
+            "hypothesis_2": "Alec's daughter got tired and fell asleep.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.9497002959251404
+        },
+        {
+            "observation_1": "Eve left cat food outside to feed the stray cats.",
+            "observation_2": "Eve stopped leaving cat food outside.",
+            "hypothesis_1": "The food started to attract the cats.",
+            "hypothesis_2": "The food started to attract skunks.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.7938659191131592
+        },
+        {
+            "observation_1": "Before 911 I went to beautiful Black and White wedding.",
+            "observation_2": "I tried to pour the fish in the bowl but it went down the drain.",
+            "hypothesis_1": "A fish got loose from one of the tanks at the wedding.",
+            "hypothesis_2": "A fish got loose from one of the tanks at the wedding.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5
+        },
+        {
+            "observation_1": "Jen wanted to grab a quick lunch.",
+            "observation_2": "She enjoyed her food and her time alone.",
+            "hypothesis_1": "She went to the deli by herself.",
+            "hypothesis_2": "She went with her coworkers.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.7418600916862488
+        },
+        {
+            "observation_1": "Mikey was eating out with his family.",
+            "observation_2": "It became such a mess Mikey decided to leave.",
+            "hypothesis_1": "Mikey's family started throwing food.",
+            "hypothesis_2": "Mikey's family ordered five appetizers and they didn't fit on the table.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.92575603723526
+        },
+        {
+            "observation_1": "Saul was new to the neighborhood.",
+            "observation_2": "Now his son can play in a clean park.",
+            "hypothesis_1": "He decided to clean up the neighborhood park so his son can be in a clean environment.",
+            "hypothesis_2": "he decided to clean up the neighborhood park so his son can be in a clean environment.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5
+        },
+        {
+            "observation_1": "Cal was about to make himself a sandwich to take for lunch.",
+            "observation_2": "Cal settled on packing a peanut butter and jelly sandwich for lunch.",
+            "hypothesis_1": "But he had no luncheon meat or canned tuna.",
+            "hypothesis_2": "Cal was out of peanut butter.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.816810131072998
+        },
+        {
+            "observation_1": "Jennie was blowing bubbles outside on a summer day.",
+            "observation_2": "It worked so good, they never paid for bubbles again.",
+            "hypothesis_1": "They decided to make the bubbles on their own inside.",
+            "hypothesis_2": "They decided to make the bubbles on their own inside.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5
+        },
+        {
+            "observation_1": "Kendall flew to New York with her sister Kim to go on an audition.",
+            "observation_2": "Kim was furious that she wasted their time.",
+            "hypothesis_1": "At the audition, Kim forgot her music and didn't perform.",
+            "hypothesis_2": "At the audition, Kendall forgot her music and didn't perform.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5457432270050049
+        },
+        {
+            "observation_1": "Mike was graduating high school later in the day.",
+            "observation_2": "When he got back home, Mike regretted skipping graduation.",
+            "hypothesis_1": "Mike decided to attend graduation.",
+            "hypothesis_2": "Mike decided to skip graduation.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.72780442237854
+        },
+        {
+            "observation_1": "Reed set his tool box on the bench.",
+            "observation_2": "He secured the piece into the hole using glue.",
+            "hypothesis_1": "Reed was going to fix a toy for his daughter.",
+            "hypothesis_2": "Reed was going to throw the toy his daughter loved.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5146095752716064
+        },
+        {
+            "observation_1": "Sally lives by a large lake full of fish.",
+            "observation_2": "At the end of the day Sally finally caught a fish.",
+            "hypothesis_1": "Sally didn't catch anything all day in the heat.",
+            "hypothesis_2": "Sally didn't leave the house all day in the heat.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.512441098690033
+        },
+        {
+            "observation_1": "Cassie had worn glasses practically her entire life.",
+            "observation_2": "Now, she barely remembers that she has them in sometimes.",
+            "hypothesis_1": "She got new contacts that changed her eye color.",
+            "hypothesis_2": "She got new glasses that changed her eye color.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.8760194182395935
+        },
+        {
+            "observation_1": "Gina woke up at noon to discover it was another hot day.",
+            "observation_2": "After a few hours the room was no longer cool.",
+            "hypothesis_1": "But she turned off her air conditioner to save money.",
+            "hypothesis_2": "So she turned on her air conditioner to save money.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.551968514919281
+        },
+        {
+            "observation_1": "Karen was always a hard worker.",
+            "observation_2": "It turned out she actually had the flu and was forced to stay home.",
+            "hypothesis_1": "Karen felt sick but tried to go to work.",
+            "hypothesis_2": "Karen had to go to the hospital.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.9975480437278748
+        },
+        {
+            "observation_1": "Last year I went on a trip to Vienna.",
+            "observation_2": "I learned to take better care of myself next time.",
+            "hypothesis_1": "I was so excited that I only slept four hours per night.",
+            "hypothesis_2": "I was nervous and slept a full sleep every night.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.5506170392036438
+        },
+        {
+            "observation_1": "Matt wanted to climb a nearby mountain.",
+            "observation_2": "His dreams were crushed and he never tried again.",
+            "hypothesis_1": "Matt couldn't even make it to the start of the trail without needing to stop and catch his breath.",
+            "hypothesis_2": "Matt went to the movies instead.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.8686636686325073
+        },
+        {
+            "observation_1": "One morning Samantha decided to go on a hike.",
+            "observation_2": "It was only a squirrel afterall.",
+            "hypothesis_1": "She thought she saw a squirrel, but she wasn't sure.",
+            "hypothesis_2": "she thought she saw a dog, but she wasn't sure.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5292248725891113
+        },
+        {
+            "observation_1": "Ben and Jen love fortune cookies.",
+            "observation_2": "Jen shared a fortune with Ben.",
+            "hypothesis_1": "Jen received two donuts while Ben got none.",
+            "hypothesis_2": "Jen received two cookies whille Ben got none.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.8604597449302673
+        },
+        {
+            "observation_1": "Jerry was in the car with his mom and brothers.",
+            "observation_2": "Luckily, she agreed to stop and buy him some new ones.",
+            "hypothesis_1": "Mom needed to buy milk.",
+            "hypothesis_2": "Jerry needed to buy new shoes.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5375411510467529
+        },
+        {
+            "observation_1": "Kay wanted to save money to give her kids a nice Christmas.",
+            "observation_2": "With their help, Kay saved almost $500 by Christmas!",
+            "hypothesis_1": "Kay's kids helped her buy some old stuff at a garage sale.",
+            "hypothesis_2": "Kay's kids helped her sell some old stuff at a garage sale.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.5613759160041809
+        },
+        {
+            "observation_1": "Lucy and her grandparents decided to watch a movie.",
+            "observation_2": "Lucy and her grandma both voted to watch Funny Girl instead.",
+            "hypothesis_1": "Lucy's grandpa wanted to watch his favorite movie.",
+            "hypothesis_2": "Lucy's grandma wanted to watch her favorite movie.",
+            "label": 1,
+            "prediction": 2,
+            "confidence": 0.7801406979560852
+        },
+        {
+            "observation_1": "Molly wanted a house so bad.",
+            "observation_2": "She realized having a house wasn't so much fun.",
+            "hypothesis_1": "She found out having a house was so much fun.",
+            "hypothesis_2": "Molly bought one, and then had to pay for many different repairs.",
+            "label": 2,
+            "prediction": 1,
+            "confidence": 0.8426021933555603
+        }
+    ]
+}
